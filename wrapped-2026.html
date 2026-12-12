@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملخصي مع Claude 2026</title>
+<meta name="claude:search" content="A year-in-review story in Arabic, in the style of a 'wrapped' recap: full-screen coloured slides that advance on their own, each with one big number about a year of work with Claude — sessions, published pages, busiest day, top project. Tap or use the arrows to move between slides, pause with the button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, proud, one fact per screen
+   IDEA: a phone "story" recap — a year told in slides
+   PICTURE: one huge number per slide, a big soft circle and a star shape
+   COLOUR and TYPE: flat saturated fields per slide, black ink; Alexandria 900 for numbers
+   LAYOUT: full-height snap slides, progress ticks on top, text bottom-anchored */
+:root{color-scheme:light;--ink:#111}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#111;overflow:hidden}
+body{font:17px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink)}
+.wrap{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden}
+.deck{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;position:relative;overflow:hidden;
+  padding:96px 28px 44px;display:flex;flex-direction:column;justify-content:flex-end}
+.s .blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.22);width:110%;aspect-ratio:1;inset-inline-start:30%;top:28%}
+.s .star{position:absolute;top:92px;inset-inline-start:24px;width:84px;height:84px;fill:var(--ink)}
+.k{position:relative;font:700 13px/1 "Alexandria",sans-serif;opacity:.75;margin-bottom:auto;padding-top:4px}
+.big{position:relative;font:900 clamp(84px,30vw,150px)/.9 "Alexandria",sans-serif;letter-spacing:-.02em;margin:6px 0}
+.lead,.tail{position:relative;font:700 clamp(26px,7.5vw,36px)/1.15 "Alexandria",sans-serif;margin:0;text-wrap:balance}
+.sub{position:relative;font:700 22px/1.3 "Alexandria",sans-serif;margin:34px 0 8px}
+.p{position:relative;margin:0;font-size:17px;max-width:34ch}
+.p b{font-weight:600}
+.list{position:relative;list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:2px solid rgba(0,0,0,.15);padding-bottom:8px;font:700 19px/1.3 "Alexandria",sans-serif}
+.list li span:last-child{font-weight:900;font-size:24px;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:var(--ink);margin-top:4px}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 18px 0;pointer-events:none}
+.ticks{display:flex;gap:4px}
+.ticks i{flex:1;height:4px;border-radius:2px;background:rgba(0,0,0,.18);overflow:hidden}
+.ticks i b{display:block;height:100%;width:0;background:var(--ink)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.hd span{font:700 13px/1 "Alexandria",sans-serif}
+.btns{display:flex;gap:8px;pointer-events:auto}
+button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.1);display:grid;place-items:center;font:700 16px/1 "Alexandria",sans-serif;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tap{position:absolute;top:80px;bottom:0;width:30%;z-index:4;background:none}
+.tap.prev{inset-inline-start:0}.tap.next{inset-inline-end:0;width:70%}
+.note{position:relative;font-size:13px;opacity:.7;margin-top:22px;max-width:36ch}
+@media(prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="ticks" id="ticks"></div>
+    <div class="hd"><span>ملخصي 2026</span>
+      <div class="btns"><button id="pp" aria-label="إيقاف مؤقت">❚❚</button></div></div>
+  </div>
+  <div class="deck" id="deck"></div>
+  <div class="tap prev" id="tp" aria-hidden="true"></div>
+  <div class="tap next" id="tn" aria-hidden="true"></div>
+</div>
+<script>
+{
+const star='<svg class="star" viewBox="0 0 100 100"><path d="M50 0l8 30 26-17-17 26 33 11-33 11 17 26-26-17-8 30-8-30-26 17 17-26L0 50l33-11L16 13l26 17z"/></svg>';
+const S=[
+ {bg:'#f4c430',k:'ملخص السنة',h:`<p class="lead">سنتك مع Claude</p><div class="big">2026</div><p class="tail">كانت سنة بناء.</p><p class="sub">تطبيقات، ألعاب، محتوى، وخطط.</p><p class="p">اضغط على الشاشة للتنقل، أو انتظر وتتقلب الشرائح لحالها.</p>`},
+ {bg:'#e57ab0',k:'وقت مستثمر',h:`<p class="lead">قضيت حوالي</p><div class="big">27</div><p class="tail">ساعة في جلسات Claude Code.</p><p class="sub">أطولها 11 ساعة متواصلة.</p><p class="p">يوم <b>2 سبتمبر</b> فتحت جلسة «استخدام اللوجو الرسمي للتطبيق» من الفجر إلى العصر.</p>`},
+ {bg:'#7fd3a8',k:'أكثر أيامك نشاطًا',h:`<p class="lead">في يوم واحد فتحت</p><div class="big">5</div><p class="tail">جلسات.</p><p class="sub">2 سبتمبر 2026</p><p class="p">مراجعة تقنية قبل App Store، اللوجو الرسمي، وثلاث جلسات لاستكمال <b>مركز المذاكرة V9</b>.</p>`},
+ {bg:'#ff8a3d',k:'ما صنعته',h:`<p class="lead">نشرت مع Claude</p><div class="big">24</div><p class="tail">عملًا.</p><ul class="list">${[['صفحات ويب',10],['مستندات',9],['جداول',2],['تصميم',1],['نظام تصميم',1],['عرض شرائح',1]].map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`},
+ {bg:'#8fb8ff',k:'مشروعك الأول',h:`<p class="lead">مشروع السنة بلا منازع</p><div class="big" style="font-size:clamp(72px,24vw,120px)">سحابة</div><p class="sub">9 أعمال منشورة و7 جلسات برمجة.</p><p class="p">من <b>مركز المذاكرة v9</b> والاختبار الشامل، إلى خطة العمل ودليل التنفيذ وخريطة التجربة وأسئلة مرحلة النضج.</p>`},
+ {bg:'#c9a8ff',k:'عوالم أخرى',h:`<p class="lead">وما وقفت عند تطبيق واحد.</p><ul class="list">${[['Agent Atelier وحساب Threads',5],['World Command',4],['تاريخ الذكاء الاصطناعي',3],['خط الإمداد وغيره',3]].map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul><p class="note">عدد الأعمال والجلسات المرتبطة بكل مشروع.</p>`},
+ {bg:'#f25c54',k:'شهرك الأقوى',h:`<p class="lead">في شهر واحد نشرت</p><div class="big">12</div><p class="tail">عملًا.</p><p class="sub">نوفمبر</p>${[['أغسطس',3],['أكتوبر',1],['نوفمبر',12],['ديسمبر',8]].map(([m,n])=>`<p class="p" style="margin-top:8px">${m} · ${n}</p><div class="bar" style="width:${n/12*100}%"></div>`).join('')}`},
+ {bg:'#5ce1e6',k:'المستودعات',h:`<p class="lead">عندك</p><div class="big">11</div><p class="tail">مستودعًا على GitHub.</p><p class="sub">5 منها اشتغلت عليها هذي السنة.</p><p class="p">آخرها <b>SAHABA</b> في 7 ديسمبر، وقبله <b>ner</b> و<b>iOS-app</b> و<b>travel_explorer_app</b>.</p>`},
+ {bg:'#111',ink:'#f4c430',k:'شخصيتك',h:`<p class="lead">أنت</p><div class="big" style="font-size:clamp(64px,20vw,104px)">الباني</div><p class="sub">تفكر بصوت عالٍ، وتحوّل الفكرة إلى شيء ينفتح ويُستخدم.</p><p class="p">نراك في 2027 ✦</p><p class="note">الأرقام من جلسات Claude Code وأعمالك المنشورة والمستودعات الظاهرة لي. محادثات claude.ai العادية ما تظهر هنا، فوقتك الفعلي أكثر من كذا.</p>`}
+];
+const deck=document.getElementById('deck'),ticks=document.getElementById('ticks'),pp=document.getElementById('pp');
+deck.innerHTML=S.map((s,i)=>`<section class="s" style="background:${s.bg};${s.ink?'--ink:'+s.ink+';color:'+s.ink:''}">${i%2?'<div class="blob"></div>':''}${i%3===1?star:''}<div class="k">${s.k}</div>${s.h}</section>`).join('');
+ticks.innerHTML=S.map(()=>'<i><b></b></i>').join('');
+const bars=[...ticks.querySelectorAll('b')],secs=[...deck.children],DUR=6500;
+let cur=0,t0=performance.now(),el=0,paused=false;
+const go=i=>{i=Math.max(0,Math.min(S.length-1,i));secs[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',inline:'start',block:'nearest'});set(i)};
+const set=i=>{if(i===cur)return;cur=i;el=0;t0=performance.now();paint()};
+const paint=()=>{const top=document.querySelector('.top');const ink=S[cur].ink||'#111';top.style.setProperty('--ink',ink);top.style.color=ink;pp.style.color=ink};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6)set(secs.indexOf(e.target))},{root:deck,threshold:[.6]});
+secs.forEach(s=>io.observe(s));
+const loop=now=>{if(!paused){el=now-t0;if(el>=DUR){if(cur<S.length-1)go(cur+1);else{el=DUR;paused=true;pp.textContent='▶'}}}
+  bars.forEach((b,i)=>b.style.width=(i<cur?100:i>cur?0:Math.min(100,el/DUR*100))+'%');requestAnimationFrame(loop)};
+requestAnimationFrame(loop);
+pp.addEventListener('click',()=>{paused=!paused;if(!paused){if(cur===S.length-1&&el>=DUR){go(0);el=0}t0=performance.now()-el}pp.textContent=paused?'▶':'❚❚';pp.setAttribute('aria-label',paused?'تشغيل':'إيقاف مؤقت')});
+document.getElementById('tn').addEventListener('click',()=>go(cur+1));
+document.getElementById('tp').addEventListener('click',()=>go(cur-1));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1);if(e.key===' '){e.preventDefault();pp.click()}});
+paint();
+}
+</script>
+</body>
+</html>
